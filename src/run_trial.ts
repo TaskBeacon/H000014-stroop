@@ -60,7 +60,7 @@ export function run_trial(
     trial_id: trial.trial_id,
     phase: "pre_stim_fixation",
     deadline_s: Number(settings.fixation_duration ?? 0.5),
-    valid_keys: [...key_list],
+    valid_keys: [],
     block_id,
     condition_id,
     task_factors: {
@@ -107,6 +107,7 @@ export function run_trial(
         [red_key]: Number(trigger_map.red_key_press ?? 30),
         [green_key]: Number(trigger_map.green_key_press ?? 31)
       },
+      timeout_trigger: Number(trigger_map.response_timeout),
       terminate_on_response: true
     })
     .to_dict();
@@ -158,5 +159,24 @@ export function run_trial(
   });
   itiUnit.show({ duration: (settings.iti_duration as number | number[] | null | undefined) ?? null }).to_dict();
 
+  const factors = {
+    condition_id, block_idx, phase: "stroop_response", subject_id: settings.subject_id,
+    run_mode: settings.preview_mode === "demo" ? "demo" : "human",
+    correct_response, correct_key: correct_response,
+    stroop_type, color, congruent: stroop_type === "congruent"
+  };
+  for (const [name, value] of Object.entries(factors)) trial.setTrialState(name, value);
+  trial.finalize((snapshot, _runtime, helpers) => {
+    const state = snapshot.units.stimulus;
+    const key = state?.response ?? "";
+    const correct = key === correct_response;
+    helpers.setTrialState("response_key", key);
+    helpers.setTrialState("response_rt", key ? state.rt : null);
+    helpers.setTrialState("correct", correct);
+    helpers.setTrialState("timed_out", !key);
+    helpers.setTrialState("outcome", !key ? "timeout" : correct ? "correct" : "incorrect");
+    helpers.setTrialState("response_trigger", key ? Number(trigger_map[key === red_key ? "red_key_press" : "green_key_press"]) : null);
+    helpers.setTrialState("timeout_trigger", key ? null : Number(trigger_map.response_timeout));
+  });
   return trial;
 }

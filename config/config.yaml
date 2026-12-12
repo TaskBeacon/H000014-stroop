@@ -35,16 +35,16 @@ window:
   - 1920
   - 1080
   units: deg
-  screen: 0
+  screen: 1
   bg_color: gray
   fullscreen: true
-  fullscreen_lock_escape: true
   monitor_width_cm: 60
   monitor_distance_cm: 72
 task:
-  task_name: stroop_preview
+  task_name: stroop
+  save_path: ./outputs/human
   language: Chinese
-  voice_name: zh-CN-YunyangNeural
+  voice_name: Microsoft Huihui Desktop
   total_blocks: 3
   total_trials: 180
   trial_per_block: 60
@@ -60,17 +60,17 @@ task:
   green_key: j
   seed_mode: same_across_sub
   voice_enabled: true
+  instruction_duration: 31.64
   delta: 0.0
-  overall_seed: 2025
-  input_mode: keyboard
-  hide_cursor: true
-  force_quit_enabled: true
-  force_quit_shortcut: ctrl+q
 stimuli:
+  instruction_text_voice:
+    type: sound
+    file: assets/instruction_text_voice.mp3
   fixation:
     type: text
     text: +
     color: white
+    font: SimHei
     height: 1.5
   congruent_red:
     type: text
@@ -125,6 +125,7 @@ stimuli:
 
       '
     color: white
+    font: SimHei
     height: 1.5
   instruction_text:
     type: textbox
@@ -152,15 +153,14 @@ stimuli:
     color: white
     font: SimHei
     alignment: center
-    letterHeight: 0.78
+    letterHeight: 0.72
     units: deg
-    size:
-    - 20
-    - 5
+    size: [31, 15]
   good_bye:
     type: text
-    text: 实验结束，感谢您的参与！
+    text: 实验结束，感谢您的参与！请按空格键退出。
     color: white
+    font: SimHei
     height: 1.5
 timing:
   iti_duration:
@@ -180,6 +180,7 @@ triggers:
     incongruent_stim_onset: 20
     red_key_press: 30
     green_key_press: 31
+    response_timeout: 32
     feedback_correct_response: 51
     feedback_incorrect_response: 52
     feedback_no_response: 53
